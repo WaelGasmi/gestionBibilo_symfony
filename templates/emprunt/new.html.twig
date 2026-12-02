@@ -1,0 +1,31 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Nouvel emprunt{% endblock %}
+
+{% block body %}
+<h1>Enregistrer un emprunt</h1>
+<p class="text-muted">Un livre non réservé ne peut pas être emprunté.</p>
+
+<form method="post" class="card card-body bg-white shadow-sm">
+    <div class="mb-3">
+        <label class="form-label">Étudiant</label>
+        <select name="utilisateur" class="form-select" required>
+            <option value="">Choisir...</option>
+            {% for user in users %}
+                <option value="{{ user.id }}">{{ user.nomComplet }} ({{ user.email }})</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Livre</label>
+        <select name="livre" class="form-select" required>
+            <option value="">Choisir...</option>
+            {% for livre in livres %}
+                <option value="{{ livre.id }}">{{ livre.titre }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <button class="btn btn-primary">Enregistrer</button>
+    <a href="{{ path('app_emprunt_index') }}" class="btn btn-link">Retour</a>
+</form>
+{% endblock %}

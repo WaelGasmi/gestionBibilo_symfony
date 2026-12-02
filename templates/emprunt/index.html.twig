@@ -1,0 +1,40 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Emprunts{% endblock %}
+
+{% block body %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1>Emprunts</h1>
+    <div>
+        <a class="btn btn-outline-secondary" href="{{ path('app_emprunt_index') }}">Tous</a>
+        <a class="btn btn-outline-warning" href="{{ path('app_emprunt_index', {nonRetournes: 1}) }}">Non retournés</a>
+        <a class="btn btn-primary" href="{{ path('app_emprunt_new') }}">Nouvel emprunt</a>
+    </div>
+</div>
+
+<table class="table table-striped bg-white">
+    <thead>
+        <tr><th>Livre</th><th>Étudiant</th><th>Date emprunt</th><th>Date retour</th><th>Action</th></tr>
+    </thead>
+    <tbody>
+    {% for emprunt in emprunts %}
+        <tr>
+            <td>{{ emprunt.livre.titre }}</td>
+            <td>{{ emprunt.utilisateur.nomComplet }}</td>
+            <td>{{ emprunt.dateEmprunt ? emprunt.dateEmprunt|date('d/m/Y H:i') : '' }}</td>
+            <td>{{ emprunt.dateRetour ? emprunt.dateRetour|date('d/m/Y H:i') : '<span class="badge text-bg-warning">Non retourné</span>' }}</td>
+            <td>
+                {% if not emprunt.dateRetour %}
+                    <form method="post" action="{{ path('app_emprunt_retour', {id: emprunt.id}) }}" onsubmit="return confirm('Confirmer le retour ?');">
+                        <input type="hidden" name="_token" value="{{ csrf_token('retour' ~ emprunt.id) }}">
+                        <button class="btn btn-sm btn-success">Enregistrer retour</button>
+                    </form>
+                {% endif %}
+            </td>
+        </tr>
+    {% else %}
+        <tr><td colspan="5">Aucun emprunt.</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

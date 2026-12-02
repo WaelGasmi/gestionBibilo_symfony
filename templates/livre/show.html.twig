@@ -1,0 +1,34 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Livre{% endblock %}
+
+{% block body %}
+    <h1>{{ livre.titre }}</h1>
+
+    <table class="table table-striped table-hover align-middle bg-white">
+        <tbody>
+            <tr><th>ISBN</th><td>{{ livre.isbn }}</td></tr>
+            <tr><th>Catégorie</th><td>{{ livre.categorie ? livre.categorie.designation : '' }}</td></tr>
+            <tr><th>Éditeur</th><td>{{ livre.editeur ? livre.editeur.nom : '' }}</td></tr>
+            <tr><th>Auteurs</th><td>{% for a in livre.auteurs %}{{ a.prenom }} {{ a.nom }}{% if not loop.last %}, {% endif %}{% endfor %}</td></tr>
+            <tr><th>Pages</th><td>{{ livre.nbPages }}</td></tr>
+            <tr><th>Date édition</th><td>{{ livre.dateEdition ? livre.dateEdition|date('Y-m-d') : '' }}</td></tr>
+            <tr><th>Exemplaires</th><td>{{ livre.nbExemplaires }}</td></tr>
+            <tr><th>Prix</th><td>{{ livre.prix }}</td></tr>
+        </tbody>
+    </table>
+
+    <div class="d-flex gap-2">
+        <a href="{{ path('app_livre_index') }}" class="btn btn-secondary">Retour</a>
+        {% if is_granted('ROLE_AGENT') %}
+            <a href="{{ path('app_livre_edit', {'id': livre.id}) }}" class="btn btn-outline-secondary">Modifier</a>
+            {{ include('livre/_delete_form.html.twig') }}
+        {% endif %}
+        {% if is_granted('ROLE_ETUDIANT') %}
+            <form method="post" action="{{ path('app_reservation_reserver', {id: livre.id}) }}">
+                <input type="hidden" name="_token" value="{{ csrf_token('reserver' ~ livre.id) }}">
+                <button class="btn btn-success">Réserver</button>
+            </form>
+        {% endif %}
+    </div>
+{% endblock %}

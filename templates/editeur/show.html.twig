@@ -1,0 +1,38 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Editeur{% endblock %}
+
+{% block body %}
+    <h1>Editeur</h1>
+
+    <table class="table table-striped table-hover align-middle">
+        <tbody>
+            <tr>
+                <th>Id</th>
+                <td>{{ editeur.id }}</td>
+            </tr>
+            <tr>
+                <th>Nom</th>
+                <td>{{ editeur.nom }}</td>
+            </tr>
+            <tr>
+                <th>Pays</th>
+                <td>{{ editeur.pays }}</td>
+            </tr>
+            <tr>
+                <th>Adresse</th>
+                <td>{{ editeur.adresse }}</td>
+            </tr>
+            <tr>
+                <th>Telephone</th>
+                <td>{{ editeur.telephone }}</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <a href="{{ path('app_editeur_index') }}" class="btn btn-secondary mt-3">back to list</a>
+
+    {% if is_granted('ROLE_AGENT') %}<a href="{{ path('app_editeur_edit', {'id': editeur.id}) }}" class="btn btn-sm btn-outline-secondary">edit</a>{% endif %}
+{% if is_granted('ROLE_AGENT') %}
+    {{ include('editeur/_delete_form.html.twig') }}{% endif %}
+{% endblock %}

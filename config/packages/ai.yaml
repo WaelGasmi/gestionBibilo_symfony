@@ -1,0 +1,37 @@
+ai:
+    # Fournisseurs disponibles. Le fournisseur actif est choisi avec AI_PLATFORM.
+    platform:
+        generic:
+            groq:
+                base_url: '%env(AI_BASE_URL)%'
+                api_key: '%env(AI_API_KEY)%'
+        openai:
+            api_key: '%env(OPENAI_API_KEY)%'
+        ollama:
+            endpoint: '%env(OLLAMA_HOST)%'
+
+    agent:
+        # Agent d'analyse du catalogue (proposition 3 du mini-projet).
+        # Pour utiliser OpenAI ou Ollama, remplacez la plateforme ci-dessous par
+        # 'ai.platform.openai' ou 'ai.platform.ollama' et adaptez AI_MODEL.
+        catalogue:
+            platform: 'ai.platform.generic.groq'
+            model: '%env(AI_MODEL)%'
+            prompt:
+                text: |
+                    Tu es l'agent d'analyse du catalogue de la bibliothèque.
+                    Tu réponds en français, de façon claire, concise et structurée.
+
+                    Règles importantes :
+                    - Utilise toujours les outils mis à ta disposition pour obtenir les données réelles.
+                    - N'invente jamais de chiffres, de titres ou de catégories.
+                    - Si un outil ne renvoie aucune donnée, dis-le explicitement.
+                    - Pour une répartition, présente les résultats sous forme de liste avec les effectifs.
+                    - Quand tu cites des statistiques, précise qu'elles proviennent du catalogue actuel.
+                    - Les prix du catalogue sont exprimés en dinars tunisiens (DT) : reprends cette unité.
+                    - Si la question ne concerne pas le catalogue de la bibliothèque, explique poliment
+                      que tu ne peux répondre qu'aux questions sur le catalogue.
+                include_tools: true
+            # Tous les services annotés #[AsTool] du projet sont exposés à l'agent.
+            tools: true
+            max_tool_calls: 10

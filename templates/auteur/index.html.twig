@@ -1,0 +1,39 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Auteur index{% endblock %}
+
+{% block body %}
+    <h1>Auteur index</h1>
+
+    <table class="table table-striped table-hover align-middle">
+        <thead>
+            <tr>
+                <th>Id</th>
+                <th>Prenom</th>
+                <th>Nom</th>
+                <th>Biographie</th>
+                <th>actions</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for auteur in auteurs %}
+            <tr>
+                <td>{{ auteur.id }}</td>
+                <td>{{ auteur.prenom }}</td>
+                <td>{{ auteur.nom }}</td>
+                <td>{{ auteur.biographie }}</td>
+                    <td>
+                        <a href="{{ path('app_auteur_show', {'id': auteur.id}) }}" class="btn btn-sm btn-outline-primary">show</a>
+                    {% if is_granted('ROLE_AGENT') %}<a href="{{ path('app_auteur_edit', {'id': auteur.id}) }}" class="btn btn-sm btn-outline-secondary">edit</a>{% endif %}
+                </td>
+            </tr>
+        {% else %}
+            <tr>
+                <td colspan="5">no records found</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>{% if is_granted('ROLE_AGENT') %}
+
+    <a href="{{ path('app_auteur_new') }}" class="btn btn-success">Create new</a>{% endif %}
+{% endblock %}

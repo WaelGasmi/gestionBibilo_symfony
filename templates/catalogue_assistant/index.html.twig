@@ -1,0 +1,190 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Assistant IA - Catalogue{% endblock %}
+
+{% block body %}
+    <div class="d-flex align-items-start gap-3 mb-4">
+        <i class="bi bi-stars fs-1 text-primary"></i>
+        <div>
+            <h1 class="h2 mb-1">Agent d'analyse du catalogue</h1>
+            <p class="text-muted mb-0">
+                Posez une question en langage naturel sur le catalogue : répartition par catégorie,
+                éditeurs les plus représentés, statistiques et catégories peu couvertes.
+            </p>
+        </div>
+    </div>
+
+    <div class="row row-cols-2 row-cols-md-3 row-cols-xl-6 g-2 mb-4">
+        <div class="col">
+            <div class="card h-100 shadow-sm text-center">
+                <div class="card-body py-3">
+                    <div class="h4 mb-0">{{ statistiques.livres }}</div>
+                    <div class="small text-muted">Livres</div>
+                </div>
+            </div>
+        </div>
+        <div class="col">
+            <div class="card h-100 shadow-sm text-center">
+                <div class="card-body py-3">
+                    <div class="h4 mb-0">{{ statistiques.exemplaires }}</div>
+                    <div class="small text-muted">Exemplaires</div>
+                </div>
+            </div>
+        </div>
+        <div class="col">
+            <div class="card h-100 shadow-sm text-center">
+                <div class="card-body py-3">
+                    <div class="h4 mb-0">{{ statistiques.categories }}</div>
+                    <div class="small text-muted">Catégories</div>
+                </div>
+            </div>
+        </div>
+        <div class="col">
+            <div class="card h-100 shadow-sm text-center">
+                <div class="card-body py-3">
+                    <div class="h4 mb-0">{{ statistiques.editeurs }}</div>
+                    <div class="small text-muted">Éditeurs</div>
+                </div>
+            </div>
+        </div>
+        <div class="col">
+            <div class="card h-100 shadow-sm text-center">
+                <div class="card-body py-3">
+                    <div class="h4 mb-0">{{ statistiques.auteurs }}</div>
+                    <div class="small text-muted">Auteurs</div>
+                </div>
+            </div>
+        </div>
+        <div class="col">
+            <div class="card h-100 shadow-sm text-center">
+                <div class="card-body py-3">
+                    <div class="h4 mb-0">{{ statistiques.prix_moyen|number_format(2, ',', ' ') }}</div>
+                    <div class="small text-muted">Prix moyen (DT)</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                    <span class="fw-semibold"><i class="bi bi-chat-dots text-primary"></i> Conversation</span>
+                    {% if history is not empty %}
+                        <form method="post" action="{{ path('app_catalogue_assistant_clear') }}" class="m-0">
+                            <input type="hidden" name="_token" value="{{ csrf_token('catalogue_assistant_clear') }}">
+                            <button type="submit" class="btn btn-sm btn-outline-secondary">
+                                <i class="bi bi-eraser"></i> Effacer
+                            </button>
+                        </form>
+                    {% endif %}
+                </div>
+
+                <div class="card-body" style="max-height: 30rem; overflow-y: auto;">
+                    {% if history is empty %}
+                        <div class="text-center text-muted py-5">
+                            <i class="bi bi-chat-square-text fs-1 d-block mb-2"></i>
+                            <p class="mb-1">Aucune question pour le moment.</p>
+                            <p class="small mb-0">Choisissez un exemple à droite ou écrivez votre propre question.</p>
+                        </div>
+                    {% else %}
+                        {% for message in history %}
+                            <div class="d-flex mb-3 {{ message.role == 'user' ? 'justify-content-end' : 'justify-content-start' }}">
+                                <div class="p-3 rounded-3 {{ message.role == 'user' ? 'bg-primary text-white' : 'bg-body-tertiary border' }}"
+                                     style="max-width: 85%;">
+                                    {% if message.role == 'assistant' %}
+                                        <div class="fw-semibold small text-primary mb-1">
+                                            <i class="bi bi-stars"></i> Assistant
+                                        </div>
+                                    {% endif %}
+                                    <div>{{ message.content|nl2br }}</div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+
+                <div class="card-footer bg-white">
+                    <form method="post" action="{{ path('app_catalogue_assistant_ask') }}" data-ask-form>
+                        <input type="hidden" name="_token" value="{{ csrf_token('catalogue_assistant_ask') }}">
+                        <div class="input-group">
+                            <textarea name="question" id="catalogue-question" class="form-control" rows="2"
+                                      maxlength="500" required
+                                      placeholder="Ex. : Quelles catégories sont les moins couvertes ?"></textarea>
+                            <button class="btn btn-primary" type="submit">
+                                <i class="bi bi-send"></i> Envoyer
+                            </button>
+                        </div>
+                        <div class="form-text">500 caractères maximum. L'agent interroge la base de données, il n'invente pas de chiffres.</div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card shadow-sm mb-3">
+                <div class="card-header bg-white fw-semibold">
+                    <i class="bi bi-lightbulb text-warning"></i> Exemples de questions
+                </div>
+                <div class="list-group list-group-flush">
+                    <button type="button" class="list-group-item list-group-item-action suggestion"
+                            data-question="Quelle est la répartition des livres par catégorie ?">
+                        Répartition des livres par catégorie
+                    </button>
+                    <button type="button" class="list-group-item list-group-item-action suggestion"
+                            data-question="Quels sont les éditeurs les plus représentés ?">
+                        Éditeurs les plus représentés
+                    </button>
+                    <button type="button" class="list-group-item list-group-item-action suggestion"
+                            data-question="Quelles catégories sont peu couvertes, avec un seuil de 2 livres ?">
+                        Catégories peu couvertes
+                    </button>
+                    <button type="button" class="list-group-item list-group-item-action suggestion"
+                            data-question="Donne-moi les statistiques globales du catalogue.">
+                        Statistiques globales
+                    </button>
+                    <button type="button" class="list-group-item list-group-item-action suggestion"
+                            data-question="Quels auteurs sont les plus représentés dans le catalogue ?">
+                        Auteurs les plus représentés
+                    </button>
+                </div>
+            </div>
+
+            <div class="card shadow-sm">
+                <div class="card-header bg-white fw-semibold">
+                    <i class="bi bi-tools text-secondary"></i> Outils utilisés par l'agent
+                </div>
+                <ul class="list-group list-group-flush small">
+                    <li class="list-group-item">Statistiques globales du catalogue</li>
+                    <li class="list-group-item">Répartition des livres par catégorie</li>
+                    <li class="list-group-item">Éditeurs les plus représentés</li>
+                    <li class="list-group-item">Catégories peu couvertes (seuil paramétrable)</li>
+                    <li class="list-group-item">Auteurs les plus représentés</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script>
+        document.querySelectorAll('.suggestion').forEach(function (button) {
+            button.addEventListener('click', function () {
+                const textarea = document.getElementById('catalogue-question');
+                textarea.value = button.dataset.question;
+                textarea.focus();
+            });
+        });
+
+        document.querySelectorAll('form[data-ask-form]').forEach(function (form) {
+            form.addEventListener('submit', function () {
+                const button = form.querySelector('button[type="submit"]');
+                if (button) {
+                    button.disabled = true;
+                    button.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Analyse...';
+                }
+            });
+        });
+    </script>
+{% endblock %}
