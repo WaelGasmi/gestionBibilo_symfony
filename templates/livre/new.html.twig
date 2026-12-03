@@ -1,11 +1,13 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}New Livre{% endblock %}
+{% block title %}Nouveau livre{% endblock %}
+{% block breadcrumb_trail %}<span class="sep">/</span><a href="{{ path('app_livre_index') }}">Livres</a><span class="sep">/</span><span class="current">Nouveau livre</span>{% endblock %}
+{% block page_description %}<p class="lib-page-desc">Ajouter un ouvrage au catalogue.</p>{% endblock %}
 
 {% block body %}
-    <h1>Create new Livre</h1>
-
-    {{ include('livre/_form.html.twig') }}
-
-    <a href="{{ path('app_livre_index') }}" class="btn btn-secondary mt-3">back to list</a>
+    <div class="lib-card lib-form-card">
+        <div class="card-body">
+            {{ include('livre/_form.html.twig', {'button_label': 'Créer le livre'}) }}
+        </div>
+    </div>
 {% endblock %}

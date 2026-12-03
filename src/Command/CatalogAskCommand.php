@@ -2,6 +2,7 @@
 
 namespace App\Command;
 
+use App\AI\CatalogueAnswerFormatter;
 use App\AI\CatalogueAssistant;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
@@ -18,6 +19,7 @@ final class CatalogAskCommand extends Command
 {
     public function __construct(
         private readonly CatalogueAssistant $assistant,
+        private readonly CatalogueAnswerFormatter $formatter,
     ) {
         parent::__construct();
     }
@@ -33,14 +35,38 @@ final class CatalogAskCommand extends Command
         $question = (string) $input->getArgument('question');
 
         try {
-            $answer = $this->assistant->ask($question);
+            $answer = $this->formatter->format($this->assistant->ask($question));
         } catch (\Throwable $exception) {
             $io->error(\sprintf('L\'assistant IA est indisponible : %s', $exception->getMessage()));
 
             return Command::FAILURE;
         }
 
-        $io->writeln($answer);
+        $io->title($answer['title']);
+
+        if ($answer['summary'] !== '') {
+            $io->text($answer['summary']);
+        }
+
+        if (!$answer['isStructured']) {
+            $io->text($answer['sections'][0]['items'][0]['value']);
+        } else {
+            foreach ($answer['sections'] as $section) {
+                $rows = [];
+                foreach ($section['items'] as $item) {
+                    $rows[] = [$item['label'], $item['value'], $item['detail']];
+                }
+
+                if ($rows !== []) {
+                    $io->section($section['title']);
+                    $io->table(['Élément', 'Valeur', 'Détail'], $rows);
+                }
+            }
+        }
+
+        if ($answer['note'] !== '') {
+            $io->note($answer['note']);
+        }
 
         return Command::SUCCESS;
     }

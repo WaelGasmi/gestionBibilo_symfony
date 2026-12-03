@@ -1,0 +1,42 @@
+{#
+    Pagination réutilisable (côté affichage, aucune donnée fictive).
+    Paramètres :
+      - page      : numéro de page courante (>=1)
+      - pages     : nombre total de pages (>=1)
+      - route     : nom de la route
+      - params    : paramètres supplémentaires conservés (filtres…)
+      - query     : requête actuelle (app.request.query.all) fusionnée
+#}
+{% set pages = max(1, pages|default(1)) %}
+{% set page = max(1, min(page|default(1), pages)) %}
+{% set route = route|default(app.request.attributes.get('_route')) %}
+{% set base = (app.request.query.all()|merge(params|default({})))|merge({page: 0}) %}
+{% if pages > 1 %}
+<nav class="lib-pagination" aria-label="Pagination">
+    {% set prevPage = max(1, page - 1) %}
+    {% set nextPage = min(pages, page + 1) %}
+    <a href="{{ path(route, base|merge({page: prevPage})) }}" class="{{ page <= 1 ? 'disabled' : '' }}" aria-label="Page précédente"><i class="bi bi-chevron-left"></i></a>
+
+    {% if page > 3 %}
+        <a href="{{ path(route, base|merge({page: 1})) }}">1</a>
+        {% if page > 4 %}<span class="disabled" aria-hidden="true">…</span>{% endif %}
+    {% endif %}
+
+    {% for p in 1..pages %}
+        {% if p >= page - 2 and p <= page + 2 %}
+            {% if p == page %}
+                <span class="active" aria-current="page">{{ p }}</span>
+            {% else %}
+                <a href="{{ path(route, base|merge({page: p})) }}">{{ p }}</a>
+            {% endif %}
+        {% endif %}
+    {% endfor %}
+
+    {% if page < pages - 2 %}
+        {% if page < pages - 3 %}<span class="disabled" aria-hidden="true">…</span>{% endif %}
+        <a href="{{ path(route, base|merge({page: pages})) }}">{{ pages }}</a>
+    {% endif %}
+
+    <a href="{{ path(route, base|merge({page: nextPage})) }}" class="{{ page >= pages ? 'disabled' : '' }}" aria-label="Page suivante"><i class="bi bi-chevron-right"></i></a>
+</nav>
+{% endif %}

@@ -1,21 +1,30 @@
 {% extends 'base.html.twig' %}
-
-{% block title %}Utilisateurs{% endblock %}
-
+{% block title %}Gestion des adhérents{% endblock %}
+{% block breadcrumb_trail %}<span class="sep">/</span><span class="current">Adhérents</span>{% endblock %}
+{% block page_description %}<p class="lib-page-desc">Adhérents et utilisateurs inscrits.</p>{% endblock %}
+{% block page_actions %}{% if is_granted('ROLE_AGENT') %}<a href="{{ path('app_register') }}" class="btn btn-primary"><i class="bi bi-person-plus"></i> Nouvel adhérent</a>{% endif %}{% endblock %}
 {% block body %}
-<h1>Utilisateurs</h1>
-<table class="table table-striped bg-white">
-    <thead><tr><th>Nom</th><th>Email</th><th>Rôles</th></tr></thead>
-    <tbody>
-    {% for user in users %}
-        <tr>
-            <td>{{ user.nomComplet }}</td>
-            <td>{{ user.email }}</td>
-            <td>{{ user.roles|join(', ') }}</td>
-        </tr>
-    {% else %}
-        <tr><td colspan="3">Aucun utilisateur.</td></tr>
-    {% endfor %}
-    </tbody>
-</table>
+    <div class="lib-table-wrap"><div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead><tr><th>Adhérent</th><th>Email</th><th>Rôles</th></tr></thead>
+            <tbody>
+            {% for user in users %}
+                <tr>
+                    <td><div class="lib-user-cell">
+                        <span class="lib-avatar" aria-hidden="true">{{ user.nomComplet|trim|slice(0, 2) }}</span>
+                        <span class="fw-semibold">{{ user.nomComplet }}</span>
+                    </div></td>
+                    <td>{{ user.email }}</td>
+                    <td>
+                        {% for role in user.roles %}
+                            <span class="badge {{ role == 'ROLE_AGENT' ? 'lib-badge-navy' : 'lib-badge-neutral' }} me-1">{{ role }}</span>
+                        {% endfor %}
+                    </td>
+                </tr>
+            {% else %}
+                <tr><td colspan="3">{{ include('components/_empty.html.twig', {message: 'Aucun adhérent.', icon: 'bi-people'}) }}</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div></div>
 {% endblock %}

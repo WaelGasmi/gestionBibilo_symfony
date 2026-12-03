@@ -3,82 +3,209 @@
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <title>{% block title %}Gestion Bibliothèque{% endblock %}</title>
-        <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>⚫️</text><text y=%221.3em%22 x=%220.2em%22 font-size=%2276%22 fill=%22%23fff%22>sf</text></svg>">
+        <title>{% block title %}Libraria{% endblock %} — Libraria</title>
+        <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><rect width=%22128%22 height=%22128%22 rx=%2228%22 fill=%22%233B2F2F%22/><text x=%2264%22 y=%2290%22 font-size=%2280%22 text-anchor=%22middle%22 font-family=%22Georgia%22 fill=%22%23F5EFE6%22>L</text></svg>">
         {% block stylesheets %}{% endblock %}
         {% block javascripts %}
             {% block importmap %}{{ importmap('app') }}{% endblock %}
         {% endblock %}
     </head>
-    <body class="bg-light">
-        <nav class="navbar navbar-expand-lg bg-body border-bottom mb-4">
-            <div class="container-fluid">
-                <a class="navbar-brand" href="{{ path('app_home') }}">
-                    <i class="bi bi-book-half"></i> Gestion Bibliothèque
+    <body class="lib-app {% block body_class %}{% endblock %}">
+        {% set route = app.request.attributes.get('_route') %}
+        {% set agent = is_granted('ROLE_AGENT') %}
+
+        <div class="lib-shell">
+            {# ============ SIDEBAR ============ #}
+            <aside class="lib-sidebar" id="libSidebar" aria-label="Navigation principale">
+                <a class="lib-brand" href="{{ path('app_home') }}">
+                    <span class="lib-brand-mark" aria-hidden="true">L</span>
+                    <span class="lib-brand-name">
+                        Libraria
+                        <small>Modern Library Management</small>
+                    </span>
                 </a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
-                        data-bs-target="#mainNav" aria-controls="mainNav"
-                        aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="collapse navbar-collapse" id="mainNav">
-                    <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-                        <li class="nav-item"><a class="nav-link" href="{{ path('app_livre_index') }}">Livres</a></li>
-                        <li class="nav-item"><a class="nav-link" href="{{ path('app_auteur_index') }}">Auteurs</a></li>
-                        <li class="nav-item"><a class="nav-link" href="{{ path('app_editeur_index') }}">Éditeurs</a></li>
-                        <li class="nav-item"><a class="nav-link" href="{{ path('app_categorie_index') }}">Catégories</a></li>
-                        {% if app.user %}
-                            <li class="nav-item">
-                                <a class="nav-link" href="{{ path('app_catalogue_assistant') }}">
-                                    <i class="bi bi-stars"></i> Assistant IA
-                                </a>
-                            </li>
-                        {% endif %}
-                        {% if is_granted('ROLE_AGENT') %}
-                            <li class="nav-item"><a class="nav-link" href="{{ path('app_emprunt_index') }}">Emprunts</a></li>
-                            <li class="nav-item"><a class="nav-link" href="{{ path('app_user_index') }}">Utilisateurs</a></li>
-                            <li class="nav-item dropdown">
-                                <a class="nav-link dropdown-toggle" href="#" id="createDropdown" role="button"
-                                   data-bs-toggle="dropdown" aria-expanded="false">
-                                    <i class="bi bi-plus-circle"></i> Créer
-                                </a>
-                                <ul class="dropdown-menu" aria-labelledby="createDropdown">
-                                    <li><a class="dropdown-item" href="{{ path('app_livre_new') }}">Nouveau livre</a></li>
-                                    <li><a class="dropdown-item" href="{{ path('app_auteur_new') }}">Nouvel auteur</a></li>
-                                    <li><a class="dropdown-item" href="{{ path('app_editeur_new') }}">Nouvel éditeur</a></li>
-                                    <li><a class="dropdown-item" href="{{ path('app_categorie_new') }}">Nouvelle catégorie</a></li>
-                                </ul>
-                            </li>
-                        {% endif %}
-                    </ul>
-                    <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
-                        {% if app.user %}
-                            <li class="nav-item"><span class="navbar-text me-2">{{ app.user.nomComplet }} ({{ is_granted('ROLE_AGENT') ? 'Agent' : 'Étudiant' }})</span></li>
-                            <li class="nav-item"><a class="nav-link" href="{{ path('app_logout') }}">Déconnexion</a></li>
-                        {% else %}
-                            <li class="nav-item"><a class="nav-link" href="{{ path('app_login') }}">Connexion</a></li>
-                            <li class="nav-item"><a class="nav-link" href="{{ path('app_register') }}">Inscription</a></li>
-                        {% endif %}
-                    </ul>
+
+                <nav class="lib-nav">
+                    <span class="lib-nav-label">Principal</span>
+
+                    <a class="lib-nav-link {{ route == 'app_home' ? 'active' : '' }}" href="{{ path('app_home') }}">
+                        <i class="bi bi-grid-1x2"></i> Dashboard
+                    </a>
+                    <a class="lib-nav-link {{ route starts with 'app_livre' ? 'active' : '' }}" href="{{ path('app_livre_index') }}">
+                        <i class="bi bi-book"></i> Gestion des livres
+                    </a>
+                    <a class="lib-nav-link {{ route starts with 'app_categorie' ? 'active' : '' }}" href="{{ path('app_categorie_index') }}">
+                        <i class="bi bi-tags"></i> Gestion des catégories
+                    </a>
+                    <a class="lib-nav-link {{ route starts with 'app_auteur' ? 'active' : '' }}" href="{{ path('app_auteur_index') }}">
+                        <i class="bi bi-people"></i> Gestion des auteurs
+                    </a>
+                    <a class="lib-nav-link {{ route starts with 'app_editeur' ? 'active' : '' }}" href="{{ path('app_editeur_index') }}">
+                        <i class="bi bi-building"></i> Gestion des éditeurs
+                    </a>
+
+                    <span class="lib-nav-label">Circulation</span>
+
+                    {% if agent %}
+                        <a class="lib-nav-link {{ route starts with 'app_emprunt' ? 'active' : '' }}" href="{{ path('app_emprunt_index') }}">
+                            <i class="bi bi-arrow-left-right"></i> Gestion des emprunts
+                        </a>
+                        {# Les retours s'enregistrent depuis la gestion des emprunts (action « Enregistrer retour »). #}
+                        <a class="lib-nav-link {{ route == 'app_emprunt_index' and app.request.query.get('nonRetournes') ? 'active' : '' }}" href="{{ path('app_emprunt_index', {nonRetournes: 1}) }}">
+                            <i class="bi bi-arrow-counterclockwise"></i> Gestion des retours
+                        </a>
+                        <a class="lib-nav-link {{ route == 'app_emprunt_new' ? 'active' : '' }}" href="{{ path('app_emprunt_new') }}">
+                            <i class="bi bi-journal-plus"></i> Nouvel emprunt
+                        </a>
+                        <a class="lib-nav-link {{ route == 'app_user_index' ? 'active' : '' }}" href="{{ path('app_user_index') }}">
+                            <i class="bi bi-person-vcard"></i> Gestion des adhérents
+                        </a>
+                    {% endif %}
+
+                    {% if app.user %}
+                        <a class="lib-nav-link {{ route starts with 'app_catalogue_assistant' ? 'active' : '' }}" href="{{ path('app_catalogue_assistant') }}">
+                            <i class="bi bi-stars"></i> Assistant IA
+                        </a>
+                    {% endif %}
+                </nav>
+
+                <div class="lib-nav-footer">
+                    {% if app.user %}
+                        <a class="lib-nav-link" href="{{ path('app_logout') }}">
+                            <i class="bi bi-box-arrow-right"></i> Déconnexion
+                        </a>
+                    {% else %}
+                        <a class="lib-nav-link" href="{{ path('app_login') }}"><i class="bi bi-box-arrow-in-right"></i> Connexion</a>
+                        <a class="lib-nav-link" href="{{ path('app_register') }}"><i class="bi bi-person-plus"></i> Inscription</a>
+                    {% endif %}
                 </div>
+            </aside>
+
+            {# Backdrop mobile #}
+            <div class="lib-sidebar-overlay" data-sidebar-close aria-hidden="true"></div>
+
+            <div class="lib-main">
+                {# ============ TOPBAR ============ #}
+                <header class="lib-topbar">
+                    <button type="button" class="lib-topbar-toggle" id="libSidebarToggle" aria-label="Ouvrir le menu" aria-controls="libSidebar" aria-expanded="false">
+                        <i class="bi bi-list"></i>
+                    </button>
+
+                    <div class="lib-topbar-actions">
+                        {# Notifications (aucune donnée fictive ; vide si rien) #}
+                        <div class="dropdown">
+                            <button class="lib-icon-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Notifications" title="Notifications">
+                                <i class="bi bi-bell"></i>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end shadow border">
+                                <li><h6 class="dropdown-header">Notifications</h6></li>
+                                <li><span class="dropdown-item-text text-muted small"><i class="bi bi-info-circle me-1"></i> Aucune notification</span></li>
+                            </ul>
+                        </div>
+
+                        {# Profil / compte #}
+                        <div class="dropdown">
+                            <button class="lib-icon-btn d-flex align-items-center gap-2 px-2 w-auto" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Menu du compte">
+                                {% if app.user %}
+                                    <span class="lib-avatar" aria-hidden="true">{{ app.user.nomComplet|trim|slice(0, 2) }}</span>
+                                {% else %}
+                                    <span class="lib-avatar" aria-hidden="true"><i class="bi bi-person"></i></span>
+                                {% endif %}
+                                <i class="bi bi-chevron-down small d-none d-sm-inline"></i>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end shadow border">
+                                {% if app.user %}
+                                    <li class="px-3 py-2">
+                                        <div class="fw-semibold">{{ app.user.nomComplet }}</div>
+                                        <div class="small text-muted">{{ app.user.email }}</div>
+                                        <div class="small text-muted mt-1">
+                                            {{ agent ? 'Agent' : 'Adhérent' }}
+                                        </div>
+                                    </li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    {% if agent %}
+                                        <li><a class="dropdown-item" href="{{ path('app_user_index') }}"><i class="bi bi-person-vcard me-2"></i>Adhérents</a></li>
+                                    {% endif %}
+                                    <li><a class="dropdown-item" href="{{ path('app_logout') }}"><i class="bi bi-box-arrow-right me-2"></i>Déconnexion</a></li>
+                                {% else %}
+                                    <li><a class="dropdown-item" href="{{ path('app_login') }}"><i class="bi bi-box-arrow-in-right me-2"></i>Connexion</a></li>
+                                    <li><a class="dropdown-item" href="{{ path('app_register') }}"><i class="bi bi-person-plus me-2"></i>Inscription</a></li>
+                                {% endif %}
+                            </ul>
+                        </div>
+                    </div>
+                </header>
+
+                {# ============ CONTENU ============ #}
+                <main class="lib-content" id="main-content">
+                    {% block breadcrumb %}
+                        <nav class="lib-breadcrumb" aria-label="Fil d'Ariane">
+                            <a href="{{ path('app_home') }}"><i class="bi bi-house-door"></i> Accueil</a>
+                            {% block breadcrumb_trail %}{% endblock %}
+                        </nav>
+                    {% endblock %}
+
+                    {% block page_header %}
+                        <div class="lib-page-header">
+                            <div>
+                                <h1 class="lib-page-title">{% block page_title %}{{ block('title') }}{% endblock %}</h1>
+                                {% block page_description %}{% endblock %}
+                            </div>
+                            <div class="lib-page-actions">{% block page_actions %}{% endblock %}</div>
+                        </div>
+                    {% endblock %}
+
+                    {% for message in app.flashes('success') %}
+                        <div class="alert alert-success alert-dismissible fade show d-flex align-items-center" role="alert">
+                            <i class="bi bi-check-circle-fill me-2"></i><div class="flex-grow-1">{{ message }}</div>
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
+                        </div>
+                    {% endfor %}
+                    {% for message in app.flashes('error') %}
+                        <div class="alert alert-danger alert-dismissible fade show d-flex align-items-center" role="alert">
+                            <i class="bi bi-exclamation-triangle-fill me-2"></i><div class="flex-grow-1">{{ message }}</div>
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
+                        </div>
+                    {% endfor %}
+
+                    {% block body %}{% endblock %}
+                </main>
             </div>
-        </nav>
+        </div>
 
-        <main class="container py-3">
-            {% for message in app.flashes('success') %}
-                <div class="alert alert-success alert-dismissible fade show" role="alert">
-                    {{ message }}
-                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                </div>
-            {% endfor %}
-            {% for message in app.flashes('error') %}
-                <div class="alert alert-danger alert-dismissible fade show" role="alert">
-                    {{ message }}
-                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                </div>
-            {% endfor %}
+        {% block extra_javascripts %}{% endblock %}
 
-            {% block body %}{% endblock %}
-        </main>
+        <script>
+            (function () {
+                var body = document.body;
+                var toggle = document.getElementById('libSidebarToggle');
+                var closers = document.querySelectorAll('[data-sidebar-close]');
+
+                function setOpen(open) {
+                    body.classList.toggle('lib-sidebar-open', open);
+                    if (toggle) { toggle.setAttribute('aria-expanded', open ? 'true' : 'false'); }
+                }
+
+                if (toggle) {
+                    toggle.addEventListener('click', function () {
+                        setOpen(!body.classList.contains('lib-sidebar-open'));
+                    });
+                }
+                closers.forEach(function (el) {
+                    el.addEventListener('click', function () { setOpen(false); });
+                });
+                document.addEventListener('keydown', function (e) {
+                    if (e.key === 'Escape') { setOpen(false); }
+                });
+
+                // Light feedback + appearance for confirm forms
+                document.querySelectorAll('.lib-confirm').forEach(function (form) {
+                    form.addEventListener('submit', function (e) {
+                        var msg = form.getAttribute('data-confirm') || 'Confirmer cette action ?';
+                        if (!window.confirm(msg)) { e.preventDefault(); }
+                    });
+                });
+            })();
+        </script>
     </body>
 </html>

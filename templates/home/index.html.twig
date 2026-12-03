@@ -2,62 +2,303 @@
 
 {% block title %}Gestion Bibliothèque{% endblock %}
 
+{% block breadcrumb_trail %}{% endblock %}
+
+{% block page_description %}
+    <p class="lib-page-desc">Vue d'ensemble de votre bibliothèque : indicateurs, activité récente et statistiques.</p>
+{% endblock %}
+
+{% block page_actions %}
+    <a href="{{ path('app_livre_index') }}" class="btn btn-outline-secondary">
+        <i class="bi bi-book"></i> Catalogue
+    </a>
+    {% if is_granted('ROLE_AGENT') %}
+        <a href="{{ path('app_livre_new') }}" class="btn btn-primary">
+            <i class="bi bi-plus-lg"></i> Nouveau livre
+        </a>
+    {% endif %}
+{% endblock %}
+
 {% block body %}
-    <div class="d-flex align-items-center gap-3 mb-4">
-        <i class="bi bi-book-half fs-1 text-primary"></i>
-        <div>
-            <h1 class="h2 mb-0">Gestion Bibliothèque</h1>
-            <p class="text-muted mb-0">Choisissez une section pour commencer.</p>
+    {# ============ Hero ============ #}
+    <section class="lib-hero lib-animate-in mb-4" aria-label="Bienvenue dans Libraria">
+        <div class="lib-hero-grid">
+            <div>
+                <span class="lib-hero-eyebrow"><i class="bi bi-stars"></i> Bibliothèque nouvelle génération</span>
+                <h1 class="lib-hero-title">
+                    {% if app.user %}Bonjour <em>{{ app.user.prenom }}</em>,{% else %}L’excellence littéraire,{% endif %}
+                    à portée de <em>clic</em>.
+                </h1>
+                <p class="lib-hero-text">
+                    Explorez le catalogue, suivez vos emprunts et laissez-vous guider
+                    par une expérience de lecture pensée pour aujourd’hui.
+                </p>
+                <form class="lib-hero-search" method="get" action="{{ path('app_livre_index') }}" role="search">
+                    <label class="visually-hidden" for="heroSearch">Rechercher un livre</label>
+                    <input id="heroSearch" type="search" name="q" class="form-control" placeholder="Titre, auteur, ISBN…">
+                    <button class="btn btn-primary" type="submit"><i class="bi bi-search"></i> Explorer</button>
+                </form>
+                <div class="lib-chip-row">
+                    <a class="lib-chip" href="{{ path('app_livre_index') }}"><i class="bi bi-book"></i> Catalogue</a>
+                    <a class="lib-chip" href="{{ path('app_categorie_index') }}"><i class="bi bi-tags"></i> Catégories</a>
+                    <a class="lib-chip" href="{{ path('app_auteur_index') }}"><i class="bi bi-people"></i> Auteurs</a>
+                    {% if app.user %}
+                        <a class="lib-chip" href="{{ path('app_catalogue_assistant') }}"><i class="bi bi-robot"></i> Assistant IA</a>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="lib-hero-panel" aria-label="Chiffres clés">
+                <div class="lib-hero-metric"><strong>{{ stats.totalLivres }}</strong><span>Ouvrages</span></div>
+                <div class="lib-hero-metric"><strong>{{ stats.totalExemplaires }}</strong><span>Exemplaires</span></div>
+                <div class="lib-hero-metric"><strong>{{ stats.totalCategories }}</strong><span>Catégories</span></div>
+                <div class="lib-hero-metric"><strong>{{ stats.adherents }}</strong><span>Adhérents</span></div>
+            </div>
+        </div>
+    </section>
+
+    {# ============ Accès rapides ============ #}
+    <div class="lib-quick-grid mb-4">
+        <a class="lib-quick-card" href="{{ path('app_livre_index') }}">
+            <span class="lib-quick-icon"><i class="bi bi-collection"></i></span>
+            <span><strong>Catalogue</strong><small>Parcourir les ouvrages</small></span>
+        </a>
+        <a class="lib-quick-card" href="{{ path('app_auteur_index') }}">
+            <span class="lib-quick-icon"><i class="bi bi-pen"></i></span>
+            <span><strong>Auteurs</strong><small>Découvrir les plumes</small></span>
+        </a>
+        {% if is_granted('ROLE_AGENT') %}
+            <a class="lib-quick-card" href="{{ path('app_emprunt_new') }}">
+                <span class="lib-quick-icon"><i class="bi bi-journal-plus"></i></span>
+                <span><strong>Nouvel emprunt</strong><small>Enregistrer un prêt</small></span>
+            </a>
+        {% endif %}
+        {% if app.user %}
+            <a class="lib-quick-card" href="{{ path('app_catalogue_assistant') }}">
+                <span class="lib-quick-icon"><i class="bi bi-stars"></i></span>
+                <span><strong>Assistant IA</strong><small>Une recommandation ?</small></span>
+            </a>
+        {% else %}
+            <a class="lib-quick-card" href="{{ path('app_login') }}">
+                <span class="lib-quick-icon"><i class="bi bi-person-plus"></i></span>
+                <span><strong>Rejoindre</strong><small>Créer un compte</small></span>
+            </a>
+        {% endif %}
+    </div>
+
+    {# ============ Stat cards (données réelles) ============ #}
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-xl-5 g-3 mb-4 lib-animate-in">
+        <div class="col">
+            <div class="lib-stat">
+                <span class="lib-stat-icon is-navy"><i class="bi bi-book"></i></span>
+                <div><div class="lib-stat-value">{{ stats.totalLivres }}</div><div class="lib-stat-label">Nombre total de livres</div></div>
+            </div>
+        </div>
+        <div class="col">
+            <div class="lib-stat">
+                <span class="lib-stat-icon is-blue"><i class="bi bi-people"></i></span>
+                <div><div class="lib-stat-value">{{ stats.adherents }}</div><div class="lib-stat-label">Adhérents</div></div>
+            </div>
+        </div>
+        <div class="col">
+            <div class="lib-stat">
+                <span class="lib-stat-icon is-amber"><i class="bi bi-arrow-left-right"></i></span>
+                <div><div class="lib-stat-value">{{ stats.empruntsEnCours }}</div><div class="lib-stat-label">Emprunts en cours</div></div>
+            </div>
+        </div>
+        <div class="col">
+            <div class="lib-stat">
+                <span class="lib-stat-icon is-success"><i class="bi bi-check2-circle"></i></span>
+                <div><div class="lib-stat-value">{{ stats.livresDisponibles }}</div><div class="lib-stat-label">Livres disponibles</div></div>
+            </div>
+        </div>
+        <div class="col">
+            <div class="lib-stat">
+                <span class="lib-stat-icon is-danger"><i class="bi bi-exclamation-triangle"></i></span>
+                <div><div class="lib-stat-value">{{ stats.empruntsEnRetard }}</div><div class="lib-stat-label">Emprunts en retard</div></div>
+            </div>
         </div>
     </div>
 
-    <div class="row row-cols-1 row-cols-md-2 g-3">
-        <div class="col">
-            <div class="card h-100 shadow-sm">
-                <div class="card-body">
-                    <h2 class="h5 card-title"><i class="bi bi-book text-primary"></i> Livres</h2>
-                    <p class="card-text text-muted">Consulter, créer et gérer les livres.</p>
-                    <a class="btn btn-primary" href="{{ path('app_livre_index') }}">Voir les livres</a>
+    {# ============ Graphiques ============ #}
+    <div class="row g-4 mb-4">
+        <div class="col-lg-8">
+            <div class="lib-card h-100">
+                <div class="card-header d-flex align-items-center justify-content-between">
+                    <h2 class="lib-section-title"><i class="bi bi-graph-up-arrow text-primary me-1"></i> Emprunts mensuels</h2>
+                    <span class="lib-eyebrow">6 derniers mois</span>
+                </div>
+                <div class="card-body"><canvas id="chartMonthly" height="120"></canvas></div>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="lib-card h-100">
+                <div class="card-header"><h2 class="lib-section-title"><i class="bi bi-pie-chart text-primary me-1"></i> Catégories de livres</h2></div>
+                <div class="card-body d-flex align-items-center justify-content-center">
+                    {% if categories is not empty %}
+                        <canvas id="chartCategories" height="200"></canvas>
+                    {% else %}
+                        {{ include('components/_empty.html.twig', {message: 'Aucune catégorie', icon: 'bi-tags'}) }}
+                    {% endif %}
                 </div>
             </div>
         </div>
-        <div class="col">
-            <div class="card h-100 shadow-sm">
-                <div class="card-body">
-                    <h2 class="h5 card-title"><i class="bi bi-people text-success"></i> Auteurs</h2>
-                    <p class="card-text text-muted">Gérer les auteurs et leurs biographies.</p>
-                    <a class="btn btn-success" href="{{ path('app_auteur_index') }}">Voir les auteurs</a>
-                </div>
-            </div>
-        </div>
-        <div class="col">
-            <div class="card h-100 shadow-sm">
-                <div class="card-body">
-                    <h2 class="h5 card-title"><i class="bi bi-building text-info"></i> Éditeurs</h2>
-                    <p class="card-text text-muted">Gérer les maisons d'édition.</p>
-                    <a class="btn btn-info" href="{{ path('app_editeur_index') }}">Voir les éditeurs</a>
-                </div>
-            </div>
-        </div>
-        <div class="col">
-            <div class="card h-100 shadow-sm">
-                <div class="card-body">
-                    <h2 class="h5 card-title"><i class="bi bi-tags text-warning"></i> Catégories</h2>
-                    <p class="card-text text-muted">Organiser les livres par catégorie.</p>
-                    <a class="btn btn-warning" href="{{ path('app_categorie_index') }}">Voir les catégories</a>
-                </div>
-            </div>
-        </div>
-        {% if app.user %}
-            <div class="col">
-                <div class="card h-100 shadow-sm">
-                    <div class="card-body">
-                        <h2 class="h5 card-title"><i class="bi bi-stars text-danger"></i> Assistant IA</h2>
-                        <p class="card-text text-muted">Interroger le catalogue en langage naturel et obtenir des statistiques.</p>
-                        <a class="btn btn-danger" href="{{ path('app_catalogue_assistant') }}">Ouvrir l'assistant</a>
-                    </div>
-                </div>
-            </div>
-        {% endif %}
     </div>
+
+    {# ============ Listes ============ #}
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="lib-card h-100">
+                <div class="card-header d-flex align-items-center justify-content-between">
+                    <h2 class="lib-section-title">Derniers emprunts</h2>
+                    {% if is_granted('ROLE_AGENT') %}<a class="btn btn-sm btn-outline-primary" href="{{ path('app_emprunt_index') }}">Voir tout</a>{% endif %}
+                </div>
+                <div class="card-body p-0">
+                    {% if derniersEmprunts is empty %}
+                        {{ include('components/_empty.html.twig', {message: 'Aucun emprunt', icon: 'bi-arrow-left-right'}) }}
+                    {% else %}
+                        <div class="table-responsive">
+                            <table class="table mb-0">
+                                <thead><tr><th>Livre</th><th>Adhérent</th><th>Statut</th></tr></thead>
+                                <tbody>
+                                {% for e in derniersEmprunts %}
+                                    <tr>
+                                        <td><a href="{{ path('app_livre_show', {id: e.livre.id}) }}">{{ e.livre.titre }}</a></td>
+                                        <td>{{ e.utilisateur.nomComplet }}</td>
+                                        <td>
+                                            {% if e.isRetourne %}<span class="badge lib-badge-success">Retourné</span>
+                                            {% else %}<span class="badge lib-badge-warning">En cours</span>{% endif %}
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="lib-card h-100">
+                <div class="card-header d-flex align-items-center justify-content-between">
+                    <h2 class="lib-section-title">Derniers livres ajoutés</h2>
+                    <a class="btn btn-sm btn-outline-primary" href="{{ path('app_livre_index') }}">Voir tout</a>
+                </div>
+                <div class="card-body p-0">
+                    {% if derniersLivres is empty %}
+                        {{ include('components/_empty.html.twig', {message: 'Aucun livre', icon: 'bi-book'}) }}
+                    {% else %}
+                        <ul class="list-group list-group-flush">
+                        {% for l in derniersLivres %}
+                            <li class="list-group-item d-flex align-items-center gap-3">
+                                <span class="lib-cover" aria-hidden="true"><i class="bi bi-book"></i></span>
+                                <div class="flex-grow-1">
+                                    <a class="fw-semibold text-decoration-none" href="{{ path('app_livre_show', {id: l.id}) }}">{{ l.titre }}</a>
+                                    <div class="small text-muted">
+                                        {{ l.categorie ? l.categorie.designation : 'Non classé' }}
+                                        {% if l.editeur %} · {{ l.editeur.nom }}{% endif %}
+                                    </div>
+                                </div>
+                                {% if l.nbExemplaires > 0 %}<span class="badge lib-badge-success">Dispo</span>{% else %}<span class="badge lib-badge-neutral">Épuisé</span>{% endif %}
+                            </li>
+                        {% endfor %}
+                        </ul>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {# ============ Activités récentes ============ #}
+    <div class="lib-card mt-4">
+        <div class="card-header"><h2 class="lib-section-title"><i class="bi bi-activity text-primary me-1"></i> Activités récentes</h2></div>
+        <div class="card-body">
+            {% if derniersEmprunts is empty and recentReservations is empty %}
+                {{ include('components/_empty.html.twig', {message: 'Aucune activité récente', icon: 'bi-activity'}) }}
+            {% else %}
+                <ul class="list-group list-group-flush">
+                    {% for e in derniersEmprunts %}
+                        <li class="list-group-item d-flex align-items-center gap-3 px-0">
+                            <span class="lib-stat-icon is-amber"><i class="bi bi-arrow-left-right"></i></span>
+                            <div class="flex-grow-1">
+                                <div><strong>{{ e.utilisateur.nomComplet }}</strong> a emprunté <strong>{{ e.livre.titre }}</strong></div>
+                                <small class="text-muted">{{ e.dateEmprunt ? e.dateEmprunt|date('d/m/Y H:i') : '' }}</small>
+                            </div>
+                            {% if e.isRetourne %}<span class="badge lib-badge-success">Retourné</span>{% else %}<span class="badge lib-badge-warning">En cours</span>{% endif %}
+                        </li>
+                    {% endfor %}
+                    {% for r in recentReservations %}
+                        <li class="list-group-item d-flex align-items-center gap-3 px-0">
+                            <span class="lib-stat-icon is-blue"><i class="bi bi-bookmark"></i></span>
+                            <div class="flex-grow-1">
+                                <div><strong>{{ r.utilisateur.nomComplet }}</strong> a réservé <strong>{{ r.livre.titre }}</strong></div>
+                                <small class="text-muted">{{ r.dateReservation ? r.dateReservation|date('d/m/Y H:i') : '' }}</small>
+                            </div>
+                            {% if r.isActive() %}<span class="badge lib-badge-info">Active</span>{% else %}<span class="badge lib-badge-neutral">Inactive</span>{% endif %}
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        </div>
+    </div>
+{% endblock %}
+
+{% block extra_javascripts %}
+<script type="module">
+    import { Chart, registerables } from 'chart.js';
+    Chart.register(...registerables);
+
+    const INK = '#3B2F2F', OLIVE = '#6B8E23', GOLD = '#C89B3C', MUTED = '#7A7062', BORDER = '#E6DDD0';
+    const palette = ['#6B8E23', '#C89B3C', '#A3B18A', '#B85450', '#7A5C3E', '#556B2F', '#9CAF88', '#B08968', '#8FAF3A', '#D4A373'];
+
+    const monthly = {{ monthly|json_encode|raw }};
+    const monthlyCanvas = document.getElementById('chartMonthly');
+    if (monthlyCanvas) {
+        new Chart(monthlyCanvas.getContext('2d'), {
+            type: 'line',
+            data: {
+                labels: monthly.map(m => m.short + ' ' + (m.label.split(' ')[1] || '')),
+                datasets: [{
+                    label: 'Emprunts',
+                    data: monthly.map(m => m.value),
+                    borderColor: OLIVE,
+                    backgroundColor: 'rgba(107, 142, 35, 0.12)',
+                    borderWidth: 3,
+                    tension: 0.35,
+                    fill: true,
+                    pointBackgroundColor: GOLD,
+                    pointRadius: 4,
+                    pointHoverRadius: 6,
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { beginAtZero: true, ticks: { precision: 0, color: MUTED }, grid: { color: BORDER } },
+                    x: { ticks: { color: MUTED }, grid: { display: false } }
+                }
+            }
+        });
+    }
+
+    const categories = {{ categories|json_encode|raw }};
+    const catCanvas = document.getElementById('chartCategories');
+    if (catCanvas && categories.length) {
+        new Chart(catCanvas.getContext('2d'), {
+            type: 'doughnut',
+            data: {
+                labels: categories.map(c => c.label),
+                datasets: [{ data: categories.map(c => c.value), backgroundColor: palette, borderWidth: 0 }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { position: 'bottom', labels: { color: MUTED, boxWidth: 12, padding: 10 } } },
+                cutout: '62%'
+            }
+        });
+    }
+</script>
 {% endblock %}

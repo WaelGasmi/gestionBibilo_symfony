@@ -1,13 +1,7 @@
 {% extends 'base.html.twig' %}
-
-{% block title %}Edit Categorie{% endblock %}
-
+{% block title %}Modifier catégorie{% endblock %}
+{% block breadcrumb_trail %}<span class="sep">/</span><a href="{{ path('app_categorie_index') }}">Catégories</a><span class="sep">/</span><span class="current">Modifier</span>{% endblock %}
 {% block body %}
-    <h1>Edit Categorie</h1>
-
-    {{ include('categorie/_form.html.twig', {'button_label': 'Update'}) }}
-
-    <a href="{{ path('app_categorie_index') }}" class="btn btn-secondary mt-3">back to list</a>
-{% if is_granted('ROLE_AGENT') %}
-    {{ include('categorie/_delete_form.html.twig') }}{% endif %}
+    <div class="lib-card lib-form-card"><div class="card-body">{{ include('categorie/_form.html.twig', {'button_label': 'Enregistrer'}) }}</div></div>
+    {% if is_granted('ROLE_AGENT') %}<div class="lib-card lib-form-card mt-3"><div class="card-body"><h2 class="lib-section-title text-danger mb-2">Zone sensible</h2>{{ include('categorie/_delete_form.html.twig') }}</div></div>{% endif %}
 {% endblock %}

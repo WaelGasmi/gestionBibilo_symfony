@@ -1,12 +1,11 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Assistant IA - Catalogue{% endblock %}
+{% block title %}Agent d'analyse du catalogue{% endblock %}
 
 {% block body %}
     <div class="d-flex align-items-start gap-3 mb-4">
         <i class="bi bi-stars fs-1 text-primary"></i>
         <div>
-            <h1 class="h2 mb-1">Agent d'analyse du catalogue</h1>
             <p class="text-muted mb-0">
                 Posez une question en langage naturel sur le catalogue : répartition par catégorie,
                 éditeurs les plus représentés, statistiques et catégories peu couvertes.
@@ -90,15 +89,17 @@
                     {% else %}
                         {% for message in history %}
                             <div class="d-flex mb-3 {{ message.role == 'user' ? 'justify-content-end' : 'justify-content-start' }}">
-                                <div class="p-3 rounded-3 {{ message.role == 'user' ? 'bg-primary text-white' : 'bg-body-tertiary border' }}"
-                                     style="max-width: 85%;">
-                                    {% if message.role == 'assistant' %}
-                                        <div class="fw-semibold small text-primary mb-1">
-                                            <i class="bi bi-stars"></i> Assistant
-                                        </div>
-                                    {% endif %}
-                                    <div>{{ message.content|nl2br }}</div>
-                                </div>
+                                {% if message.role == 'user' %}
+                                    <div class="p-3 rounded-3 bg-primary text-white" style="max-width: 85%;">
+                                        <div>{{ message.content|nl2br }}</div>
+                                    </div>
+                                {% else %}
+                                    <div style="max-width: 92%;">
+                                        {% include 'catalogue_assistant/_answer.html.twig' with {
+                                            answer: message.content|catalogue_answer
+                                        } only %}
+                                    </div>
+                                {% endif %}
                             </div>
                         {% endfor %}
                     {% endif %}

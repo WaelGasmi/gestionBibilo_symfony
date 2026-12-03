@@ -1,0 +1,58 @@
+{# Réponse structurée de l'agent : titres, indicateurs et listes. #}
+<div class="lib-ai-answer">
+    <div class="lib-ai-answer-head">
+        <span class="lib-ai-answer-mark"><i class="bi bi-stars"></i></span>
+        <div>
+            <div class="lib-ai-answer-kicker">Assistant · catalogue</div>
+            <h6 class="lib-ai-answer-title">{{ answer.title }}</h6>
+            {% if answer.summary %}
+                <p class="lib-ai-answer-summary">{{ answer.summary }}</p>
+            {% endif %}
+        </div>
+    </div>
+
+    {% for section in answer.sections %}
+        <section class="lib-ai-section">
+            <h6 class="lib-ai-section-title">
+                <i class="bi {{ section.icon }}"></i> {{ section.title }}
+            </h6>
+
+            {% if section.layout == 'grid' and section.items is not empty %}
+                <div class="lib-ai-grid">
+                    {% for item in section.items %}
+                        <div class="lib-ai-tile">
+                            <span class="lib-ai-tile-value">{{ item.value }}</span>
+                            <span class="lib-ai-tile-label">{{ item.label }}</span>
+                            {% if item.detail %}
+                                <span class="lib-ai-tile-detail">{{ item.detail }}</span>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <ul class="lib-ai-list">
+                    {% for item in section.items %}
+                        <li class="lib-ai-list-item">
+                            {% if item.label %}
+                                <span class="lib-ai-item-label">{{ item.label }}</span>
+                            {% endif %}
+                            {% if item.value %}
+                                <span class="lib-ai-item-value">{{ item.value }}</span>
+                            {% endif %}
+                            {% if item.detail %}
+                                <span class="lib-ai-item-detail">{{ item.detail }}</span>
+                            {% endif %}
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        </section>
+    {% endfor %}
+
+    {% if answer.note %}
+        <div class="lib-ai-note">
+            <i class="bi bi-info-circle"></i>
+            <span>{{ answer.note }}</span>
+        </div>
+    {% endif %}
+</div>

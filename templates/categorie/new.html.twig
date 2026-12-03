@@ -1,11 +1,4 @@
 {% extends 'base.html.twig' %}
-
-{% block title %}New Categorie{% endblock %}
-
-{% block body %}
-    <h1>Create new Categorie</h1>
-
-    {{ include('categorie/_form.html.twig') }}
-
-    <a href="{{ path('app_categorie_index') }}" class="btn btn-secondary mt-3">back to list</a>
-{% endblock %}
+{% block title %}Nouvelle catégorie{% endblock %}
+{% block breadcrumb_trail %}<span class="sep">/</span><a href="{{ path('app_categorie_index') }}">Catégories</a><span class="sep">/</span><span class="current">Nouvelle</span>{% endblock %}
+{% block body %}<div class="lib-card lib-form-card"><div class="card-body">{{ include('categorie/_form.html.twig', {'button_label': 'Créer'}) }}</div></div>{% endblock %}

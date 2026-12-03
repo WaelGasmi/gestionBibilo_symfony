@@ -5,13 +5,6 @@ framework:
             - assets/
         missing_import_mode: strict
 
-when@dev:
-    framework:
-        asset_mapper:
-            # Sert les assets compilés depuis public/assets (php bin/console asset-map:compile)
-            # au lieu de les faire passer par le kernel Symfony à chaque requête.
-            server: false
-
 when@prod:
     framework:
         asset_mapper:

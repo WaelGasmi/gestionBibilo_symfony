@@ -1,3 +1,49 @@
+/* Libraria – Edition Terra Glass
+   Reset + typographie de base. Le thème complet est dans theme.css. */
+
+html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+}
+
 body {
-    background-color: skyblue;
+    margin: 0;
+    background-color: var(--lib-bg, #F5EFE6);
+    color: var(--lib-text, #3D3228);
+    font-family: var(--lib-font-sans, "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+}
+
+img,
+svg {
+    max-width: 100%;
+    height: auto;
+}
+
+::selection {
+    background-color: rgba(163, 177, 138, 0.35);
+    color: #3B2F2F;
+}
+
+/* Headings use Playfair Display for editorial moments; body stays Inter */
+.lib-editorial,
+h1.lib-editorial,
+.lib-page-title {
+    font-family: var(--lib-font-serif, "Playfair Display", Georgia, "Times New Roman", serif);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.001ms !important;
+    }
 }

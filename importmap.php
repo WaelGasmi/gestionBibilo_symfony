@@ -42,4 +42,10 @@ return [
         'version' => '1.13.2',
         'type' => 'css',
     ],
+    'chart.js' => [
+        'version' => '4.6.2',
+    ],
+    '@kurkle/color' => [
+        'version' => '0.6.6',
+    ],
 ];

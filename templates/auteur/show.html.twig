@@ -1,34 +1,31 @@
 {% extends 'base.html.twig' %}
-
-{% block title %}Auteur{% endblock %}
-
+{% block title %}{{ auteur.prenom }} {{ auteur.nom }}{% endblock %}
+{% block breadcrumb_trail %}<span class="sep">/</span><a href="{{ path('app_auteur_index') }}">Auteurs</a><span class="sep">/</span><span class="current">{{ auteur.prenom }} {{ auteur.nom }}</span>{% endblock %}
+{% block page_actions %}{% if is_granted('ROLE_AGENT') %}<a href="{{ path('app_auteur_edit', {'id': auteur.id}) }}" class="btn btn-outline-secondary"><i class="bi bi-pencil"></i> Modifier</a>{% endif %}{% endblock %}
 {% block body %}
-    <h1>Auteur</h1>
-
-    <table class="table table-striped table-hover align-middle">
-        <tbody>
-            <tr>
-                <th>Id</th>
-                <td>{{ auteur.id }}</td>
-            </tr>
-            <tr>
-                <th>Prenom</th>
-                <td>{{ auteur.prenom }}</td>
-            </tr>
-            <tr>
-                <th>Nom</th>
-                <td>{{ auteur.nom }}</td>
-            </tr>
-            <tr>
-                <th>Biographie</th>
-                <td>{{ auteur.biographie }}</td>
-            </tr>
-        </tbody>
-    </table>
-
-    <a href="{{ path('app_auteur_index') }}" class="btn btn-secondary mt-3">back to list</a>
-
-    {% if is_granted('ROLE_AGENT') %}<a href="{{ path('app_auteur_edit', {'id': auteur.id}) }}" class="btn btn-sm btn-outline-secondary">edit</a>{% endif %}
-{% if is_granted('ROLE_AGENT') %}
-    {{ include('auteur/_delete_form.html.twig') }}{% endif %}
+    <div class="lib-card mb-4">
+        <div class="card-body">
+            <h2 class="lib-section-title mb-2">Biographie</h2>
+            <p class="text-muted mb-0">{{ auteur.biographie }}</p>
+        </div>
+    </div>
+    <div class="lib-card mb-4">
+        <div class="card-header"><h2 class="lib-section-title">Livres</h2></div>
+        <div class="card-body p-0">
+            <ul class="list-group list-group-flush">
+            {% for livre in auteur.livres %}
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                    <a class="text-decoration-none" href="{{ path('app_livre_show', {'id': livre.id}) }}">{{ livre.titre }}</a>
+                    <span class="small text-muted">{{ livre.nbExemplaires }} ex.</span>
+                </li>
+            {% else %}
+                <li class="list-group-item text-muted">Aucun livre associé.</li>
+            {% endfor %}
+            </ul>
+        </div>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{{ path('app_auteur_index') }}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left"></i> Retour</a>
+        {% if is_granted('ROLE_AGENT') %}{{ include('auteur/_delete_form.html.twig') }}{% endif %}
+    </div>
 {% endblock %}

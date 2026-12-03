@@ -1,11 +1,4 @@
 {% extends 'base.html.twig' %}
-
-{% block title %}New Auteur{% endblock %}
-
-{% block body %}
-    <h1>Create new Auteur</h1>
-
-    {{ include('auteur/_form.html.twig') }}
-
-    <a href="{{ path('app_auteur_index') }}" class="btn btn-secondary mt-3">back to list</a>
-{% endblock %}
+{% block title %}Nouvel auteur{% endblock %}
+{% block breadcrumb_trail %}<span class="sep">/</span><a href="{{ path('app_auteur_index') }}">Auteurs</a><span class="sep">/</span><span class="current">Nouveau</span>{% endblock %}
+{% block body %}<div class="lib-card lib-form-card"><div class="card-body">{{ include('auteur/_form.html.twig', {'button_label': 'Créer'}) }}</div></div>{% endblock %}

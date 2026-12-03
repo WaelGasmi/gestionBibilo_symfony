@@ -1,34 +1,92 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Livre{% endblock %}
+{% block title %}{{ livre.titre }}{% endblock %}
+{% block breadcrumb_trail %}<span class="sep">/</span><a href="{{ path('app_livre_index') }}">Livres</a><span class="sep">/</span><span class="current">{{ livre.titre }}</span>{% endblock %}
+
+{% block page_actions %}
+    {% if is_granted('ROLE_AGENT') %}
+        <a href="{{ path('app_livre_edit', {'id': livre.id}) }}" class="btn btn-outline-secondary"><i class="bi bi-pencil"></i> Modifier</a>
+    {% endif %}
+{% endblock %}
 
 {% block body %}
-    <h1>{{ livre.titre }}</h1>
+    {% set actifs = livre.emprunts|filter(e => e.dateRetour is null)|length %}
+    {% set dispo = livre.nbExemplaires - actifs %}
+    {% set tauxDispo = livre.nbExemplaires > 0 ? (dispo / livre.nbExemplaires * 100)|round : 0 %}
 
-    <table class="table table-striped table-hover align-middle bg-white">
-        <tbody>
-            <tr><th>ISBN</th><td>{{ livre.isbn }}</td></tr>
-            <tr><th>Catégorie</th><td>{{ livre.categorie ? livre.categorie.designation : '' }}</td></tr>
-            <tr><th>Éditeur</th><td>{{ livre.editeur ? livre.editeur.nom : '' }}</td></tr>
-            <tr><th>Auteurs</th><td>{% for a in livre.auteurs %}{{ a.prenom }} {{ a.nom }}{% if not loop.last %}, {% endif %}{% endfor %}</td></tr>
-            <tr><th>Pages</th><td>{{ livre.nbPages }}</td></tr>
-            <tr><th>Date édition</th><td>{{ livre.dateEdition ? livre.dateEdition|date('Y-m-d') : '' }}</td></tr>
-            <tr><th>Exemplaires</th><td>{{ livre.nbExemplaires }}</td></tr>
-            <tr><th>Prix</th><td>{{ livre.prix }}</td></tr>
-        </tbody>
-    </table>
+    <div class="row g-4">
+        <div class="col-lg-4">
+            <div class="lib-card h-100 lib-card-hover">
+                <div class="card-body text-center d-flex flex-column align-items-center justify-content-center py-5">
+                    <span class="lib-cover mb-4" style="width:9rem;height:12.5rem;font-size:3rem;" aria-hidden="true"><i class="bi bi-book"></i></span>
+                    <span class="lib-eyebrow mb-2">{{ livre.categorie ? livre.categorie.designation : 'Non classé' }}</span>
+                    <h2 class="h4 mb-2">{{ livre.titre }}</h2>
+                    <p class="text-muted mb-3">{{ livre.isbn }}</p>
+                    {% if dispo > 0 %}
+                        <span class="badge lib-badge-success"><i class="bi bi-check2-circle me-1"></i> Disponible ({{ dispo }})</span>
+                    {% else %}
+                        <span class="badge lib-badge-danger"><i class="bi bi-x-circle me-1"></i> Emprunté</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-8">
+            <div class="lib-card h-100">
+                <div class="card-header d-flex align-items-center justify-content-between">
+                    <h2 class="lib-section-title"><i class="bi bi-info-circle text-primary me-1"></i> Fiche de l’ouvrage</h2>
+                    <span class="badge lib-badge-info">{{ livre.nbPages }} pages</span>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3 mb-3">
+                        <div class="col-sm-6">
+                            <div class="p-3 rounded-4" style="background: var(--lib-gradient-soft);">
+                                <div class="lib-eyebrow">Auteur(s)</div>
+                                <div class="fw-semibold mt-1">{% for a in livre.auteurs %}{{ a.prenom }} {{ a.nom }}{% if not loop.last %}, {% endif %}{% else %}—{% endfor %}</div>
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="p-3 rounded-4" style="background: var(--lib-gradient-soft);">
+                                <div class="lib-eyebrow">Éditeur</div>
+                                <div class="fw-semibold mt-1">{{ livre.editeur ? livre.editeur.nom : '—' }}</div>
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="p-3 rounded-4" style="background: var(--lib-gradient-soft);">
+                                <div class="lib-eyebrow">Date d’édition</div>
+                                <div class="fw-semibold mt-1">{{ livre.dateEdition ? livre.dateEdition|date('d/m/Y') : '—' }}</div>
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="p-3 rounded-4" style="background: var(--lib-gradient-soft);">
+                                <div class="lib-eyebrow">Prix</div>
+                                <div class="fw-semibold mt-1">{{ livre.prix|number_format(2, ',', ' ') }} €</div>
+                            </div>
+                        </div>
+                    </div>
 
-    <div class="d-flex gap-2">
-        <a href="{{ path('app_livre_index') }}" class="btn btn-secondary">Retour</a>
-        {% if is_granted('ROLE_AGENT') %}
-            <a href="{{ path('app_livre_edit', {'id': livre.id}) }}" class="btn btn-outline-secondary">Modifier</a>
-            {{ include('livre/_delete_form.html.twig') }}
-        {% endif %}
-        {% if is_granted('ROLE_ETUDIANT') %}
-            <form method="post" action="{{ path('app_reservation_reserver', {id: livre.id}) }}">
-                <input type="hidden" name="_token" value="{{ csrf_token('reserver' ~ livre.id) }}">
-                <button class="btn btn-success">Réserver</button>
-            </form>
-        {% endif %}
+                    <div class="d-flex align-items-center justify-content-between mb-2">
+                        <span class="lib-eyebrow">Disponibilité du fonds</span>
+                        <span class="small fw-semibold">{{ dispo }} / {{ livre.nbExemplaires }} exemplaires</span>
+                    </div>
+                    <div class="progress" role="progressbar" aria-valuenow="{{ tauxDispo }}" aria-valuemin="0" aria-valuemax="100" style="height: .55rem; border-radius: 99px;">
+                        <div class="progress-bar" style="width: {{ tauxDispo }}%; background: var(--lib-gradient); border-radius: 99px;"></div>
+                    </div>
+
+                    <div class="lib-actions mt-4">
+                        <a href="{{ path('app_livre_index') }}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left"></i> Retour au catalogue</a>
+                        {% if is_granted('ROLE_AGENT') %}
+                            <a href="{{ path('app_livre_edit', {'id': livre.id}) }}" class="btn btn-outline-primary"><i class="bi bi-pencil"></i> Modifier</a>
+                            {{ include('livre/_delete_form.html.twig') }}
+                        {% endif %}
+                        {% if is_granted('ROLE_ETUDIANT') %}
+                            <form method="post" action="{{ path('app_reservation_reserver', {id: livre.id}) }}" class="d-inline">
+                                <input type="hidden" name="_token" value="{{ csrf_token('reserver' ~ livre.id) }}">
+                                <button class="btn btn-primary"><i class="bi bi-bookmark-plus"></i> Réserver</button>
+                            </form>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 {% endblock %}

@@ -1,13 +1,22 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Edit Livre{% endblock %}
+{% block title %}Modifier {{ livre.titre }}{% endblock %}
+{% block breadcrumb_trail %}<span class="sep">/</span><a href="{{ path('app_livre_index') }}">Livres</a><span class="sep">/</span><span class="current">Modifier</span>{% endblock %}
+{% block page_description %}<p class="lib-page-desc">Mettre à jour les informations de l'ouvrage.</p>{% endblock %}
 
 {% block body %}
-    <h1>Edit Livre</h1>
+    <div class="lib-card lib-form-card">
+        <div class="card-body">
+            {{ include('livre/_form.html.twig', {'button_label': 'Enregistrer les modifications'}) }}
+        </div>
+    </div>
 
-    {{ include('livre/_form.html.twig', {'button_label': 'Update'}) }}
-
-    <a href="{{ path('app_livre_index') }}" class="btn btn-secondary mt-3">back to list</a>
-
-    {{ include('livre/_delete_form.html.twig') }}
+    {% if is_granted('ROLE_AGENT') %}
+        <div class="lib-card lib-form-card mt-3">
+            <div class="card-body">
+                <h2 class="lib-section-title text-danger mb-2">Zone sensible</h2>
+                {{ include('livre/_delete_form.html.twig') }}
+            </div>
+        </div>
+    {% endif %}
 {% endblock %}

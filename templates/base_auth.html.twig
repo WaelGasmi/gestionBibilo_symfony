@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="fr">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#3B2F2F">
+        <title>{% block title %}Libraria{% endblock %} — Libraria</title>
+        <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><rect width=%22128%22 height=%22128%22 rx=%2228%22 fill=%22%233B2F2F%22/><text x=%2264%22 y=%2290%22 font-size=%2280%22 text-anchor=%22middle%22 font-family=%22Georgia%22 fill=%22%23F5EFE6%22>L</text></svg>">
+        {{ importmap('app') }}
+    </head>
+    <body class="lib-app">
+        <div class="lib-auth-page">
+            <aside class="lib-auth-visual">
+                <a class="lib-auth-brand" href="{{ path('app_home') }}">
+                    <span class="lib-brand-mark" aria-hidden="true">L</span>
+                    <strong>Libraria</strong>
+                </a>
+
+                <div>
+                    <h1>La culture se vit aussi <em>en mouvement</em>.</h1>
+                    <p>
+                        Un catalogue vivant, des recommandations intelligentes et un
+                        espace personnel pour garder le fil de vos lectures.
+                    </p>
+                    <div class="lib-auth-points">
+                        <span><i class="bi bi-check-circle-fill"></i> Des milliers de références à explorer</span>
+                        <span><i class="bi bi-check-circle-fill"></i> Emprunts et réservations simplifiés</span>
+                        <span><i class="bi bi-check-circle-fill"></i> Un assistant IA pour vous guider</span>
+                    </div>
+                    <p class="lib-auth-quote mb-0">« Une bibliothèque n’est pas un dépôt de livres, c’est une promesse d’avenir. »</p>
+                </div>
+
+                <small class="text-white-50">© {{ 'now'|date('Y') }} Libraria — Modern Library Management</small>
+            </aside>
+
+            <main class="lib-auth-form-side">
+                <div class="lib-auth-card">
+                    {% block body %}{% endblock %}
+                </div>
+            </main>
+        </div>
+    </body>
+</html>
