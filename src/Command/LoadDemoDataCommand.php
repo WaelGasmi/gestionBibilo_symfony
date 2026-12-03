@@ -353,13 +353,13 @@ class LoadDemoDataCommand extends Command
             $reservation = (new Reservation())
                 ->setUtilisateur($user)
                 ->setLivre($livre)
-                ->setDateReservation($dateReservation)
-                ->setExpireAt($dateReservation->modify('+24 hours'));
+                ->setDateReservation(clone $dateReservation)
+                ->setExpireAt((clone $dateReservation)->modify('+48 hours'));
 
             if ('annulee' === $statut) {
-                $reservation->setDateAnnulation($dateReservation->modify('+2 hours'));
+                $reservation->setDateAnnulation((clone $dateReservation)->modify('+2 hours'));
             } elseif ('convertie' === $statut) {
-                $reservation->setDateEmprunt($dateReservation->modify('+3 hours'));
+                $reservation->setDateEmprunt((clone $dateReservation)->modify('+3 hours'));
             }
 
             $this->entityManager->persist($reservation);

@@ -24,8 +24,14 @@ class ReservationController extends AbstractController
             throw $this->createNotFoundException();
         }
 
+        $showUrl = $this->generateUrl('app_livre_show', ['id' => $livre->getId()]);
+        $referer = (string) $request->headers->get('referer', '');
+        $redirectUrl = str_contains($referer, $showUrl) ? $this->generateUrl('app_livre_index') : $showUrl;
+
         if (!$this->isCsrfTokenValid('reserver'.$livre->getId(), $request->request->get('_token'))) {
-            return $this->redirectToRoute('app_livre_index');
+            $this->addFlash('error', 'Jeton CSRF invalide.');
+
+            return $this->redirect($redirectUrl, Response::HTTP_SEE_OTHER);
         }
 
         $user = $this->getUser();
@@ -43,6 +49,6 @@ class ReservationController extends AbstractController
             $this->addFlash('success', 'Livre réservé. L’emprunt doit être effectué sous 24h.');
         }
 
-        return $this->redirectToRoute('app_livre_index');
+        return $this->redirect($redirectUrl, Response::HTTP_SEE_OTHER);
     }
 }
